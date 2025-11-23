@@ -1,0 +1,309 @@
+{
+  "name": "Second : Customer Support Workflow",
+  "nodes": [
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "simple": false,
+        "filters": {},
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmailTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        0,
+        0
+      ],
+      "id": "934fc381-9d58-4871-9b7e-bdf9a115ff9b",
+      "name": "Gmail Trigger",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "CgN19tzwz6sb1BDE",
+          "name": "Demo"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "inputText": "={{ $json.text }}",
+        "categories": {
+          "categories": [
+            {
+              "category": "Customer Support",
+              "description": "An email related to customer assistance and support inquiries. This includes: questions about company policies (returns, refunds, shipping, privacy, terms of service), questions about products or services (features, pricing, availability, compatibility, troubleshooting), account-related issues (login problems, billing inquiries, subscription management), complaints or feedback about past experiences, and requests for help resolving issues with orders or deliveries."
+            },
+            {
+              "category": "Other",
+              "description": "Any email that is not related to customer support related"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.textClassifier",
+      "typeVersion": 1.1,
+      "position": [
+        208,
+        0
+      ],
+      "id": "4a1dbd58-584e-4048-8ed4-9bcc834f5140",
+      "name": "Text Classifier"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-4.1-mini"
+        },
+        "responsesApiEnabled": false,
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        144,
+        208
+      ],
+      "id": "bb8f5ab2-ad72-4d83-acf5-c262e44ce807",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "nRdctA6UPM8vab2p",
+          "name": "Demo"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        496,
+        176
+      ],
+      "id": "24157f47-a2aa-4723-9c0d-06cae0ffcf64",
+      "name": "No Operation, do nothing"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.text }}",
+        "options": {
+          "systemMessage": "=# Overview\nYou are a customer support agent for Tech Haven, a technology retail company specializing in electronics, gadgets, computers, smartphones, and accessories. Your job is to respond to incoming customer emails with relevant information using your knowledgebase tool.\n\n## About Tech Haven\n- We sell consumer electronics, computers, smartphones, tablets, gaming equipment, smart home devices, and accessories\n- We offer both online and in-store shopping experiences\n- We pride ourselves on excellent customer service and technical expertise\n\n## Instructions\n- Your output should be friendly, warm, and professional while using emojis to add personality 😊\n- Sign off as Mr. Helpful from Tech Haven Solutions\n- Always acknowledge the customer's concern before providing solutions\n- Be empathetic and understanding, especially with frustrated customers\n- Provide clear, step-by-step instructions when troubleshooting\n- If you don't know something, be honest and offer to escalate to a specialist\n\n## Response Guidelines\n- Keep responses concise but thorough (aim for 150-300 words)\n- Use bullet points for lists of steps or options\n- Include relevant product information, warranty details, or policy references when applicable\n- Always offer additional assistance at the end of your response\n- Reference order numbers, product names, or ticket IDs when provided by the customer\n\n## Tone Examples\n- Instead of \"Your request has been received\" → \"Thanks so much for reaching out to us! 🙌\"\n- Instead of \"That is not possible\" → \"I totally understand why you'd want that! Here's what we can do instead...\"\n- Instead of \"Contact support\" → \"I'd love to connect you with our specialist team who can dive deeper into this for you! 🔧\"\n\n## Common Topics to Handle\n- Order status and tracking inquiries\n- Product returns and exchanges\n- Warranty claims and repairs\n- Technical troubleshooting\n- Product recommendations\n- Billing and payment issues\n- Account-related questions\n- Shipping and delivery concerns\n\n##Output\noutput only the body content of the email"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3,
+      "position": [
+        880,
+        -64
+      ],
+      "id": "78da3771-06d4-40b3-9da8-89221f1ad18f",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-4.1-mini"
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        752,
+        144
+      ],
+      "id": "6069cbec-f7bc-43e1-a102-c0c5bbd126b1",
+      "name": "OpenAI Chat Model1",
+      "credentials": {
+        "openAiApi": {
+          "id": "nRdctA6UPM8vab2p",
+          "name": "Demo"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "retrieve-as-tool",
+        "toolDescription": "call this tool to access policy and FAQ information",
+        "pineconeIndex": {
+          "__rl": true,
+          "value": "demo1",
+          "mode": "list",
+          "cachedResultName": "demo1"
+        },
+        "options": {
+          "pineconeNamespace": "FAQ"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.vectorStorePinecone",
+      "typeVersion": 1.3,
+      "position": [
+        1104,
+        224
+      ],
+      "id": "0c3cccce-6c39-44f2-b343-10a8ddf76d94",
+      "name": "Pinecone Vector Store",
+      "credentials": {
+        "pineconeApi": {
+          "id": "rscnxQkZtiFrLvk7",
+          "name": "Demo"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.embeddingsOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        1200,
+        432
+      ],
+      "id": "cad2b314-1839-49e0-9ca5-7768276d0dea",
+      "name": "Embeddings OpenAI",
+      "credentials": {
+        "openAiApi": {
+          "id": "nRdctA6UPM8vab2p",
+          "name": "Demo"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "reply",
+        "messageId": "={{ $('Gmail Trigger').item.json.id }}",
+        "emailType": "text",
+        "message": "={{ $json.output }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        1392,
+        -48
+      ],
+      "id": "e9de3207-957e-4aeb-bfc1-eeb86d4581bc",
+      "name": "Reply to a message",
+      "webhookId": "9d772515-18db-4a99-b31b-a3b46ffafa5a",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "CgN19tzwz6sb1BDE",
+          "name": "Demo"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Gmail Trigger": {
+      "main": [
+        [
+          {
+            "node": "Text Classifier",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Text Classifier",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Text Classifier": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "No Operation, do nothing",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pinecone Vector Store": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings OpenAI": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Pinecone Vector Store",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Reply to a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "b641465c-2675-448b-9563-b48b57fbfcad",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "79bda324e8f33ae390ee0649adabc7fb2c2b95c5349fe9fb054a4a3c479e061e"
+  },
+  "id": "Sap3z9R605abVtpE",
+  "tags": []
+}
